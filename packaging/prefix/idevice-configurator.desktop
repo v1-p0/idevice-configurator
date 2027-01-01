@@ -1,0 +1,11 @@
+# ABOUTME: Desktop entry of the app. Its name is the application ID that the window reports.
+# ABOUTME: All packages install it, and the AppImage has a copy in its root.
+[Desktop Entry]
+Type=Application
+Name=iDevice Configurator
+Comment=Supervise and manage iPhones and iPads
+Exec=idevice-configurator-gui
+Icon=idevice-configurator
+Terminal=false
+Categories=Utility;Qt;
+Keywords=iphone;ipad;ios;backup;supervision;

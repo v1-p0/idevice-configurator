@@ -1,0 +1,8 @@
+#!/bin/sh
+# ABOUTME: Start script of the AppImage: opens the app, or runs the command-line tool if there are arguments.
+# ABOUTME: One file has both, and the timer of the automatic backups starts it with arguments.
+here="$(dirname "$(readlink -f "$0")")"
+if [ "$#" -eq 0 ]; then
+    exec "$here/usr/bin/idevice-configurator-gui"
+fi
+exec "$here/usr/bin/idevice-configurator" "$@"

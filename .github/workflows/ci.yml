@@ -1,0 +1,79 @@
+# ABOUTME: Checks the public repository: lint, types, and the tests on Linux and Windows.
+# ABOUTME: The tests use the simulated iPhone in tests/simulator.py. Each job runs on a GitHub-hosted runner.
+name: 🧪 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.12.17"
+      - run: uv sync --locked
+      - run: uv run --locked ruff check
+      - run: uv run --locked ruff format --check
+      # The PyPI pyright package downloads its program from npm on the first run.
+      - run: uv run --locked pyright
+      - run: uv run --locked pyright --pythonplatform Windows
+      # Three categories are off. The properties of the view models come from Python, so qmllint does not know them.
+      # The import check rejects the Theme singleton, although Qt loads it.
+      - name: Lint the QML
+        run: |
+          uv run --locked pyside6-qmllint --max-warnings 0 --import disable --missing-property disable --unqualified disable \
+            src/idevice_configurator/gui/*.qml
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        tests: [tests/gui, tests/unit tests/integration tests/e2e]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.12.17"
+      # The PySide6 packages contain Qt, but not the system libraries that Qt loads. The window draws off screen.
+      # The tests start their own session bus with dbus-daemon.
+      - name: Install the system libraries of Qt
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            dbus-daemon libdbus-1-3 libegl1 libfontconfig1 libgl1 libglib2.0-0t64 libgssapi-krb5-2 libxkbcommon0
+      - run: uv run --locked pytest --verbose ${{ matrix.tests }}
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        tests: [tests/gui, tests/unit tests/integration tests/e2e]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.12.17"
+      - run: uv run --locked pytest --verbose ${{ matrix.tests }}
+        shell: bash

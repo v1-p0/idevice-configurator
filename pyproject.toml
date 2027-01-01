@@ -1,0 +1,85 @@
+# ABOUTME: Package metadata, dependencies and tool settings for idevice-configurator.
+# ABOUTME: uv reads this file; ruff, pyright and pytest take their settings from it.
+[project]
+name = "idevice-configurator"
+version = "0.1.0"
+description = "Supervise and manage iPhones and iPads from Linux"
+readme = "README.md"
+requires-python = ">=3.14"
+license = "GPL-3.0-or-later"
+keywords = ["apple", "backup", "configurator", "ios", "ipad", "iphone", "mobileconfig", "supervision"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Environment :: X11 Applications :: Qt",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Systems Administration",
+]
+dependencies = [
+    "cryptography>=51.0.1",
+    "pyiosbackup>=0.2.4",
+    "pymobiledevice3>=11.83.0",
+]
+
+[project.urls]
+Repository = "https://github.com/v1-p0/idevice-configurator"
+Issues = "https://github.com/v1-p0/idevice-configurator/issues"
+Releases = "https://github.com/v1-p0/idevice-configurator/releases"
+
+[project.scripts]
+idevice-configurator = "idevice_configurator.cli:main"
+
+# On Windows, these programs start without a console window.
+[project.gui-scripts]
+idevice-configurator-gui = "idevice_configurator.gui:main"
+
+[project.optional-dependencies]
+gui = [
+    "pillow>=13.0.0",
+    "pillow-heif>=1.9.0",
+    "pyside6-essentials>=6.12.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pyright]
+typeCheckingMode = "strict"
+extraPaths = ["tests", "tests/gui", "scripts"]
+include = ["src", "tests", "scripts"]
+
+[tool.ruff]
+line-length = 120
+# reference-docs.yml generates these pages, and ruff also reads the Python examples in Markdown.
+extend-exclude = ["docs/reference"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S603"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests", "tests/gui", "scripts"]
+addopts = "--strict-markers"
+# A test that hangs shows where, and ends the run. No test needs so long, also not on a slow runner.
+faulthandler_timeout = 300
+faulthandler_exit_on_timeout = true
+filterwarnings = ["error"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[dependency-groups]
+dev = [
+    "pillow>=13.0.0",
+    "pillow-heif>=1.9.0",
+    "pyright>=1.1.414",
+    "pyside6-essentials>=6.12.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.8",
+]

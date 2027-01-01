@@ -1,0 +1,29 @@
+# ABOUTME: Image that makes the AppImage: mksquashfs, the static runtime of the AppImage project and
+# ABOUTME: the X11 libraries that Qt needs and many desktops do not install.
+
+# Debian 12, because the X11 libraries come from this image and a newer glibc would not run on older distributions.
+FROM docker.io/library/debian:12-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+# Package versions are not pinned: Debian removes superseded versions from its mirrors.
+# hadolint ignore=DL3008
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl patchelf squashfs-tools \
+        libice6 libsm6 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-util1 \
+        libxcb-xkb1 libxkbcommon-x11-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Renovate updates the release and its checksum together, one line for each architecture.
+RUN arch="$(uname -m)" \
+    && case "$arch" in \
+        x86_64) release=20251108 sum=2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d ;; \
+        aarch64) release=20251108 sum=00cbdfcf917cc6c0ff6d3347d59e0ca1f7f45a6df1a428a0d6d8a78664d87444 ;; \
+        *) echo "unsupported architecture: $arch" >&2; exit 1 ;; \
+    esac \
+    && curl -sSfL --retry 5 -o /runtime "https://github.com/AppImage/type2-runtime/releases/download/$release/runtime-$arch" \
+    && echo "$sum  /runtime" | sha256sum -c -
+
+# Usage: make-appimage PREFIX OUTPUT
+COPY --chmod=755 appimage/make-appimage.sh /usr/local/bin/make-appimage
+COPY --chmod=755 appimage/AppRun /AppRun

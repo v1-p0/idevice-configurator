@@ -1,0 +1,109 @@
+# ABOUTME: nFPM config that wraps the staged files as a deb, an rpm and an Arch package.
+# ABOUTME: ARCH, VERSION and GLIBC come from scripts/package.sh, which mounts the files at /prefix.
+
+name: idevice-configurator
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+release: 1
+section: utils
+priority: optional
+maintainer: v1-p0 <100716257+v1-p0@users.noreply.github.com>
+description: Supervise and manage iPhones and iPads from Linux.
+license: GPL-3.0-or-later
+homepage: https://github.com/v1-p0/idevice-configurator
+
+contents:
+  - src: /prefix/lib/idevice-configurator
+    dst: /usr/lib/idevice-configurator
+    type: tree
+  - src: ../lib/idevice-configurator/bin/idevice-configurator
+    dst: /usr/bin/idevice-configurator
+    type: symlink
+  - src: ../lib/idevice-configurator/bin/idevice-configurator-gui
+    dst: /usr/bin/idevice-configurator-gui
+    type: symlink
+  - src: /prefix/share/applications/idevice-configurator.desktop
+    dst: /usr/share/applications/idevice-configurator.desktop
+  - src: /prefix/share/icons/hicolor/scalable/apps/idevice-configurator.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/idevice-configurator.svg
+  - src: /prefix/share/licenses/idevice-configurator/LICENSE
+    dst: /usr/share/licenses/idevice-configurator/LICENSE
+  - src: /prefix/share/doc/idevice-configurator
+    dst: /usr/share/doc/idevice-configurator
+    type: tree
+
+# Python and its packages are inside. These are the system libraries that Qt
+# loads, and usbmuxd, which talks to the devices. The Qt wheel sets the oldest glibc.
+overrides:
+  deb:
+    depends:
+      - libc6 (>= ${GLIBC})
+      - libdbus-1-3
+      - libegl1
+      - libfontconfig1
+      - libgl1
+      - libglib2.0-0t64 | libglib2.0-0
+      - libgssapi-krb5-2
+      - libice6
+      - libsm6
+      - libwayland-client0
+      - libwayland-cursor0
+      - libwayland-egl1
+      - libxcb-cursor0
+      - libxcb-icccm4
+      - libxcb-image0
+      - libxcb-keysyms1
+      - libxcb-render-util0
+      - libxcb-shape0
+      - libxcb-xkb1
+      - libxkbcommon-x11-0
+      - libxkbcommon0
+      - libzstd1
+      - usbmuxd
+  rpm:
+    depends:
+      - glibc >= ${GLIBC}
+      - dbus-libs
+      - fontconfig
+      - glib2
+      - krb5-libs
+      - libICE
+      - libSM
+      - libglvnd-egl
+      - libglvnd-glx
+      - libwayland-client
+      - libwayland-cursor
+      - libwayland-egl
+      - libxkbcommon
+      - libxkbcommon-x11
+      - libzstd
+      - xcb-util-cursor
+      - xcb-util-image
+      - xcb-util-keysyms
+      - xcb-util-renderutil
+      - xcb-util-wm
+    # Not every rpm distribution has it.
+    recommends:
+      - usbmuxd
+  archlinux:
+    depends:
+      - dbus
+      - fontconfig
+      - gcc-libs
+      - glib2
+      - glibc
+      - krb5
+      - libglvnd
+      - libice
+      - libsm
+      - libxkbcommon
+      - libxkbcommon-x11
+      - usbmuxd
+      - wayland
+      - xcb-util-cursor
+      - xcb-util-image
+      - xcb-util-keysyms
+      - xcb-util-renderutil
+      - xcb-util-wm
+      - zstd

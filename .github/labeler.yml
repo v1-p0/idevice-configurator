@@ -1,0 +1,36 @@
+# ABOUTME: Label map of pr-labeler.yml: each label and the paths that give it to a pull request.
+# ABOUTME: A label goes away when no changed file matches it. Labels that are not here stay.
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.md"
+          - "docs/images/**"
+
+github_actions:
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/workflows/**"
+
+gui:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/idevice_configurator/gui/**"
+          - "tests/gui/**"
+
+packaging:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "flake.lock"
+          - "flake.nix"
+          - "packaging/**"
+          - "scripts/package.sh"
+          - "scripts/package_windows.py"
+          - "tests/packaging/**"
+
+python:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.py"
+          - "pyproject.toml"
+          - "uv.lock"

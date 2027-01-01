@@ -1,0 +1,10 @@
+# ABOUTME: Files git ignores: Python caches and builds, and device data that must never be committed.
+# ABOUTME: Supervision identities (*.pem) control devices, and backups hold personal data.
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+*.pem
+*.mobileconfig
+/backups/

@@ -1,0 +1,3 @@
+# ABOUTME: Declares Theme as the one shared instance that all QML files here use.
+# ABOUTME: The other QML files need no entry, because they are in the same directory.
+singleton Theme Theme.qml

@@ -1,0 +1,52 @@
+<!-- ABOUTME: WiX recipe of the Windows MSI package. It installs the app for all users, for administrators of many computers. -->
+<!-- ABOUTME: scripts/package_windows.py fills the folder Source, and passes Source and Version to the compiler. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- Windows finds the earlier versions by the UpgradeCode, so it must never change. idevice-configurator.iss has it too. -->
+  <Package
+    Name="iDevice Configurator"
+    Manufacturer="v1-p0"
+    Version="$(Version)"
+    UpgradeCode="{E3BD8510-A832-4587-B455-71E8E2084691}"
+    Scope="perMachine"
+    Compressed="yes">
+    <!-- This removes the earlier version first. Python would still load the modules that a new version no longer has. -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of iDevice Configurator is installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- The entry of the installer for one user. Both together would give two copies of the app and of its commands. -->
+    <Property Id="APPOFONEUSER" Secure="yes">
+      <RegistrySearch
+        Root="HKCU"
+        Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\{5E0B8B3A-6C0C-4E9B-9C2E-3B7A6E1D4F52}_is1"
+        Name="DisplayName"
+        Type="raw" />
+    </Property>
+    <Launch
+      Condition="Installed OR NOT APPOFONEUSER"
+      Message="iDevice Configurator is already installed for your user. Remove it on the page &quot;Installed apps&quot; first. Your data stays." />
+
+    <!-- Windows Installer wants the suffix of the program that the shortcut starts. -->
+    <Icon Id="App.exe" SourceFile="$(Source)\idevice-configurator.ico" />
+    <Property Id="ARPPRODUCTICON" Value="App.exe" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/v1-p0/idevice-configurator" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="idevice-configurator">
+        <Directory Id="Commands" Name="bin" />
+      </Directory>
+    </StandardDirectory>
+
+    <Files Directory="INSTALLFOLDER" Include="$(Source)\**">
+      <Exclude Files="$(Source)\bin\idevice-configurator-gui.exe" />
+    </Files>
+    <Component Directory="Commands">
+      <File Source="$(Source)\bin\idevice-configurator-gui.exe" KeyPath="yes">
+        <Shortcut Directory="ProgramMenuFolder" Name="iDevice Configurator" Icon="App.exe">
+          <!-- The value must be TASKBAR_NAME in windows_app.py. With it, a pinned app and its window share one button. -->
+          <ShortcutProperty Key="System.AppUserModel.ID" Value="v1p0.idevice-configurator" />
+        </Shortcut>
+      </File>
+      <Environment Name="PATH" Value="[INSTALLFOLDER]bin" Action="set" Part="last" System="yes" />
+    </Component>
+  </Package>
+</Wix>
